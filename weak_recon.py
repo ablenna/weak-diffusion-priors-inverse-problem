@@ -241,7 +241,7 @@ def main():
         required=True,
         choices=["inpainting", "gaussian", "super", "nonlinear"],
     )
-    parser.add_argument("--dataset", type=str, required=True, choices=["celeba", "church", "bedroom"])
+    parser.add_argument("--dataset", type=str, required=True, choices=["celeba", "church", "bedroom", "synthetic_natural", "synthetic_grf"])
     parser.add_argument("--model", type=str, required=True, choices=["celeba", "church", "bedroom"])
     parser.add_argument("--save_path", type=str, default="weak_result")
     parser.add_argument("--data_path", type=str, default="data")
