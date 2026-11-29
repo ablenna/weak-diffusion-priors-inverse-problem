@@ -241,6 +241,7 @@ def main():
         required=True,
         choices=["inpainting", "gaussian", "super", "nonlinear"],
     )
+    parser.add_argument("--beta", type=str, default=None)
     parser.add_argument("--dataset", type=str, required=True, choices=["celeba", "church", "bedroom", "synthetic_natural", "synthetic_grf"])
     parser.add_argument("--model", type=str, required=True, choices=["celeba", "church", "bedroom"])
     parser.add_argument("--save_path", type=str, default="weak_result")
@@ -281,16 +282,31 @@ def main():
     loss_ssim = pyiqa.create_metric("ssimc", device=device)
 
     data_dir = Path(args.data_path) / args.dataset
+
+    # Synthetic datasets contain separate beta subdirectories
+    if args.dataset.startswith("synthetic_"):
+        if args.beta is None:
+            raise ValueError("Please specify --beta for synthetic datasets")
+
+        data_dir = data_dir / f"beta_{args.beta}"
+
     if not data_dir.exists():
         raise FileNotFoundError(f"Dataset directory not found: {data_dir}")
 
-    image_files = sorted(list(data_dir.glob("*.png")))
+    image_files = sorted(data_dir.glob("*.png"))
     image_files = image_files[args.start : args.end]
+
     print(f"Found {len(image_files)} images in {data_dir}")
 
-    recon_dir = Path(args.save_path) / args.model / args.dataset / args.task / "recon"
-    measure_dir = Path(args.save_path) / args.model / args.dataset / args.task / "measure"
-    process_dir = Path(args.save_path) / args.model / args.dataset / args.task / "process"
+
+    output_dir = Path(args.save_path) / args.model / args.dataset
+
+    if args.dataset.startswith("synthetic_"):
+        output_dir = output_dir / f"beta_{args.beta}"
+
+    recon_dir = output_dir / args.task / "recon"
+    measure_dir = output_dir / args.task / "measure"
+    process_dir = output_dir / args.task / "process"
     print(f"Reconstruction will be saved to: {recon_dir}")
     
     recon_dir.mkdir(parents=True, exist_ok=True)
